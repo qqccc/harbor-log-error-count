@@ -10,7 +10,7 @@
 | Harbor | 0.6.6 | `harbor --version` |
 | Docker CLI | 29.9.2 | `docker --version` |
 | Docker 引擎 | 29.9.2，linux/x86_64，16 CPU | `docker info --format ...` |
-| Python（宿主，跑脚手架/脚本） | 3.12.4（F:\anaconda\python.exe） | `python --version` |
+| Python（宿主，跑脚手架/脚本） | 3.12.4（宿主 Python，路径已隐去） | `python --version` |
 
 ## 二、脚手架与字段核对（以本机实际 --help 为准）
 
@@ -52,7 +52,7 @@
 
 ## 五、验证器严格性专项（手工 docker run，非 Harbor 结果）
 
-用 `docker run --rm -v <tests>:/tests -v <logs>:/logs/verifier python:3.12-slim` 手工喂不同内容（已按老大要求为 `/logs/verifier` 提供可写挂载）。**这一节是验证器专项测试，不作为 Harbor 测试结果。**
+用 `docker run --rm -v <tests>:/tests -v <logs>:/logs/verifier python:3.12-slim` 手工喂不同内容（已为 `/logs/verifier` 提供可写挂载）。**这一节是验证器专项测试，不作为 Harbor 测试结果。**
 
 | 输入 | 期望 | 实得 |
 |---|---|---|
