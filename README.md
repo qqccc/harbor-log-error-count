@@ -1,6 +1,6 @@
 # Harbor Task: Level-Based Log Error Counting
 
-A containerized Harbor task package that counts `[ERROR]` log lines by **level field** rather than by string occurrence, with a strict verifier and a three-group self-check.
+A containerized Harbor task package that counts `[ERROR]` log lines by **level field** rather than by string occurrence, with a strict verifier and a four-run self-check.
 
 ## Task
 
@@ -71,8 +71,11 @@ Run the same command after editing `solution/solve.sh` to observe the 0-reward c
 ## Known limits
 
 - **Base image differs from the original plan**: `python:3.11-slim` was intended, but the local Docker engine had its HTTPS proxy disabled and could not pull it; `python:3.12-slim` was already present locally and was used instead. The task logic does not depend on 3.11-only features, but the two versions were **not** verified to be equivalent.
+
 - Non-root execution and deleting the generator script at build time **reduce risk only**; they do not constitute isolation.
+
 - `harbor check` was skipped because the API-key environment variable it requires is not configured in this environment.
+
 - No real model agent was run; only the `oracle` reference solution was used.
 
 ## Environment

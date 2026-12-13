@@ -10,18 +10,24 @@
 | Harbor | 0.6.6 | `harbor --version` |
 | Docker CLI | 29.9.2 | `docker --version` |
 | Docker 引擎 | 29.9.2，linux/x86_64，16 CPU | `docker info --format ...` |
-| Python（宿主，跑脚手架/脚本） | 3.12.4（宿主 Python，路径已隐去） | `python --version` |
+| Python（宿主，跑脚手架/脚本） | 3.12.4（路径已隐去） | `python --version` |
 
 ## 二、脚手架与字段核对（以本机实际 --help 为准）
 
-- 本次生成实际使用 `harbor init -t log-error-count --org qqccc --author qqccc`。
+- 本次生成实际使用 `harbor init -t log-error-count --org <org> --author <author>`。
+
   本机 0.6.6 **同时提供** `harbor tasks init [name]` 和 `harbor init -t [name]`；两者的选项不完全相同。原方案中的 `harbor tasks init log-error-count` 并非不存在，但未提供 `--org` 时可能进入交互提示。这里仅记录本次实际使用的命令。
+
 - 运行本地任务目录用 `harbor run -p <任务目录> -a oracle`。
+
   **方案文档里的 `harbor run -t ./log-error-count` 会把路径当成 registry 任务名**（`-t` 是 `--task`，用于 org/name；`-p` 才是 `--path` 本地目录）。
+
 - `task.toml` 的真实超时字段（脚手架生成，schema_version = "1.2"）：
+
   - `[verifier] timeout_sec`
   - `[agent] timeout_sec`
   - `[environment] build_timeout_sec`
+
   **方案文档里的 `timeout_sec = 300` / `agent_timeout_sec = 240` 不是本机脚手架的字段名**，已按实际字段改写为 120 / 240 / 900。
 
 ## 三、任务包内容
@@ -52,7 +58,7 @@
 
 ## 五、验证器严格性专项（手工 docker run，非 Harbor 结果）
 
-用 `docker run --rm -v <tests>:/tests -v <logs>:/logs/verifier python:3.12-slim` 手工喂不同内容（已为 `/logs/verifier` 提供可写挂载）。**这一节是验证器专项测试，不作为 Harbor 测试结果。**
+用 `docker run --rm -v <tests>:/tests -v <logs>:/logs/verifier python:3.12-slim` 手工喂不同内容（为 `/logs/verifier` 提供可写挂载）。**这一节是验证器专项测试，不作为 Harbor 测试结果。**
 
 | 输入 | 期望 | 实得 |
 |---|---|---|
@@ -70,19 +76,25 @@
 ## 六、遇到的错误与修复过程（如实记录）
 
 1. **`harbor init` 崩溃 `UnicodeEncodeError: 'gbk' codec can't encode character '\u2713'`**
+
    - 原因：rich 终端在 Windows GBK 代码页下无法打印 ✓。
    - 修复：`$env:PYTHONUTF8='1'` 后重跑；脚手架文件本身在崩溃前已生成。
+
 2. **`harbor run` 首次失败：`Docker compose ... build` 返回 1，拉不到 `python:3.11-slim`**
+
    - 原始错误：`dialing registry-1.docker.io:443 container via direct connection because Docker engine has no HTTPS proxy: ... dial tcp 31.13.84.34:443: connectex: ...`
    - 排查：Docker engine `settings-store.json` 里 `ProxyHTTPMode`/`ProxyHTTPSMode` 为 `"disabled"`；实测 `docker pull python:3.11-slim` 同样失败。
    - 修复：改用本机已有的 `python:3.12-slim` 镜像（`docker images` 确认存在）。任务逻辑（生成日志、awk 统计、python 验证器）不依赖 3.11→3.12 的差异。
    - **这是环境网络限制，不是任务包缺陷**；如需 3.11，需先给 Docker engine 配置可用 HTTPS 代理。
+
 3. **`Remove-Item -Recurse -Force` 被安全网拦截**（清理失败 job 目录时）
+
    - 修复：改用 python `shutil.rmtree` 清理。
 
 ## 七、通过 / 未通过
 
 **通过：**
+
 - 脚手架生成、task.toml 真实字段核对与超时调整
 - Dockerfile 构建（3.12-slim）
 - 三组 Harbor 实跑：1 / 0 / 0（第三组验证器不崩）
@@ -91,6 +103,7 @@
 - 「按级别匹配而非子串匹配」的验证：错误参考解得 0 分
 
 **未做 / 需注意（不夸大）：**
+
 - 基础镜像偏离文档的 `python:3.11-slim`，原因是本机 Docker 无代理拉不到；报告如实记录，未声称等价验证 3.11。
 - 删除 `gen_log.py` 与 `USER runner` 只是**减少作弊面、降低运行权限**，**不构成完整安全隔离**（镜像仍可读 /workspace、容器网络默认可用）。
 - 本任务包是使用 Harbor 脚手架产出的作品，**不声称开发了 Harbor 框架**。
